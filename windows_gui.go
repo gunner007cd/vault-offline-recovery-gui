@@ -770,8 +770,8 @@ func (a *appState) handleEvent(ev event) {
 			a.showBrowser()
 		case "restore":
 			// restore() validates both original CLI exit status and report before
-			// returning nil; only this branch can display success artwork.
-			a.mascot.complete("restore", true)
+			// returning nil; skipped paths show a warning, never clean success.
+			a.mascot.completeVerifiedRestore(ev.report)
 			requestThemeRedraw(a.hwnd)
 			r := ev.report.Items[0]
 			// The underlying restore was confirmed by Vault. Clear the previous
@@ -782,7 +782,11 @@ func (a *appState) handleEvent(ev event) {
 				a.browserModel.afterConfirmedRestore()
 				a.refreshMainSelection()
 			}
-			a.setStatus(fmt.Sprintf("CONFIRMED by original Vault report: %s — %d files, %s. Open file browser to choose more files.", r.Item, r.Files, readableBytes(r.Bytes)))
+			if skipped := len(r.Skipped); skipped > 0 {
+				a.setStatus(fmt.Sprintf("VERIFIED PARTIAL RESTORE — %s: %d files, %s recovered, but %d path(s) skipped. Review the recovery summary and original Vault JSON report.", r.Item, r.Files, readableBytes(r.Bytes), skipped))
+			} else {
+				a.setStatus(fmt.Sprintf("CONFIRMED by original Vault report: %s — %d files, %s. Open file browser to choose more files.", r.Item, r.Files, readableBytes(r.Bytes)))
+			}
 			a.showRecoverySummary(ev.report)
 		}
 	}
