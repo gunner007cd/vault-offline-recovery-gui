@@ -19,6 +19,7 @@ const (
 	mascotFailed
 	mascotCancelled
 	mascotLocked
+	mascotWarning // append to preserve every existing image/state index
 )
 
 const mascotLongWait = 3*time.Minute + 30*time.Second
@@ -56,6 +57,25 @@ func (m *mascotTracker) complete(mode string, confirmed bool) {
 	} else if !confirmed {
 		m.phase = mascotFailed
 	}
+}
+
+// completeVerifiedRestore must only be called after restore() has accepted the
+// original CLI's zero exit status and validated its JSON report. A skipped path
+// is a verified but incomplete extraction, never a clean success.
+func (m *mascotTracker) completeVerifiedRestore(report Report) {
+	m.complete("restore", true)
+	if reportHasSkippedPaths(report) {
+		m.phase = mascotWarning
+	}
+}
+
+func reportHasSkippedPaths(report Report) bool {
+	for _, item := range report.Items {
+		if len(item.Skipped) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // Failure means the executable or its report did not confirm success.
