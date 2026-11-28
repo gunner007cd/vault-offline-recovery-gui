@@ -32,7 +32,7 @@ Deduplicated repositories can be unlocked using the original `vault.key` or a co
 - Backup storage is opened read-only by the original Vault recovery command; the GUI does not alter the repository.
 - Restoring requires a checked selection, `RESTORE` text confirmation, and a separate review of selected data and available destination space.
 - The GUI does not request Vault's `--overwrite` option. Use a new, preferably empty destination.
-- A success message requires a successful Vault process exit **and** a matching, verified recovery report. Failures and cancellations are not reported as successful restores.
+- A clean success message requires a successful Vault process exit **and** a matching, verified recovery report with no skipped paths. A verified report with skipped paths shows a **partial-restore warning** and lists the skipped paths. Nonzero exit codes, invalid reports, item errors, and cancellations never become successes.
 - Stopping a restore may leave partially extracted files in the destination.
 - The optional **Remember paths on this PC** setting only saves nonsecret paths locally. It does not save the backup key, passphrase, key-file path, passphrase-file path, or remote credentials.
 
@@ -40,7 +40,9 @@ Keep your original `vault.key`, Emergency Kit, and other recovery secrets secure
 
 ## Build from source on Windows
 
-The Go source, tests, embedded image assets, and Windows icon resource are all in the **repository root**. No `source/` directory, Python environment, external GUI library, or custom asset-generation step is required.
+The Go source, tests, embedded image assets, and Windows icon resource are all in the **repository root**.
+
+**Development note:** The old mascot PNGs were removed to replace the entire lineup. The new ten 192×192 RGBA PNG files must be placed in the repository root before building; the Go `//go:embed` directives and image tests require them. The existing v1.0 release remains usable. No `source/` directory, Python environment, external GUI library, or custom asset-generation step is required.
 
 Requirements: Windows x64, [Go 1.23 or newer](https://go.dev/dl/), and Git.
 
@@ -53,7 +55,7 @@ go test ./...
 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o vault-offline-recovery-gui.exe .
 ```
 
-The output is `vault-offline-recovery-gui.exe` in the repository folder. The nine UI images and icon resource are embedded in the built executable. The original `vault-windows-amd64.exe` is **not** embedded and must be obtained separately.
+The output is `vault-offline-recovery-gui.exe` in the repository folder. The ten UI images (`mascot_*.png`) and icon resource are embedded in the built executable. The original `vault-windows-amd64.exe` is **not** embedded and must be obtained separately.
 
 To compute a checksum for your own build:
 
