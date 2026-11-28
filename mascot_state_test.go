@@ -162,3 +162,33 @@ func TestSuccessfulReadableScanKeepsThinkingMascot(t *testing.T) {
 		t.Fatal("changing key/connection should still reset to launch pose")
 	}
 }
+
+func TestVerifiedRestoreWarningOnlyOnSkippedPaths(t *testing.T) {
+	var m mascotTracker
+	report := Report{Point: "test", Items: []ItemReport{{Item: "Flash Drive", Files: 4, Pruned: 3}}}
+	m.begin("restore")
+	m.completeVerifiedRestore(report)
+	if m.phase != mascotSuccess {
+		t.Fatal("pruned entries alone must not trigger partial restore warning")
+	}
+	// This matches Vault's JSON skipped-path shape.
+	report.Items[0].Skipped = make([]struct {
+		Path   string `json:"path"`
+		Reason string `json:"reason"`
+	}, 1)
+	report.Items[0].Skipped[0].Path = "some/file.txt"
+	report.Items[0].Skipped[0].Reason = "already exists"
+	m.begin("restore")
+	m.completeVerifiedRestore(report)
+	if m.phase != mascotWarning {
+		t.Fatal("validated restore with skipped paths must show warning, not success")
+	}
+	m.fail()
+	if m.phase != mascotFailed {
+		t.Fatal("nonzero exit or unverified report must still show failure")
+	}
+	m.cancelled()
+	if m.phase != mascotCancelled {
+		t.Fatal("operator cancellation must still show cancelled")
+	}
+}
