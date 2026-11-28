@@ -30,12 +30,25 @@ jobs:
       - name: Compile Windows tests (not executable on Linux runner)
         run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /tmp/vault-windows-tests.exe .
 
-      - name: Cross-build standalone Windows GUI
+      - name: Cross-build v1.1 Windows test GUI
         run: |
+          mkdir -p dist
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
             -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" \
-            -o /tmp/vault-offline-recovery-gui.exe .
-          test -s /tmp/vault-offline-recovery-gui.exe
-          sha256sum /tmp/vault-offline-recovery-gui.exe
+            -o dist/vault-offline-recovery-gui-v1.1-test.exe .
+          test -s dist/vault-offline-recovery-gui-v1.1-test.exe
+          cd dist
+          sha256sum vault-offline-recovery-gui-v1.1-test.exe > vault-offline-recovery-gui-v1.1-test.exe.sha256
+          sha256sum -c vault-offline-recovery-gui-v1.1-test.exe.sha256
 
-      # This workflow deliberately does not publish tags, releases or artifacts.
+      - name: Upload Windows test build (not a GitHub release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-offline-recovery-gui-v1.1-test-windows-x64
+          path: |
+            dist/vault-offline-recovery-gui-v1.1-test.exe
+            dist/vault-offline-recovery-gui-v1.1-test.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      # The original v1.0 release is not modified. This does not tag or release v1.1.
