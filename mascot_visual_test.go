@@ -7,7 +7,7 @@ import (
 )
 
 func TestMascotAssetsAreSameDimensionsAndTransparent(t *testing.T) {
-	for _, n := range []string{"idle", "scan", "restore", "waiting", "extracting", "success", "failed", "cancelled", "locked"} {
+	for _, n := range []string{"idle", "scan", "restore", "waiting", "extracting", "success", "failed", "cancelled", "locked", "warning"} {
 		f, e := os.Open("mascot_" + n + ".png")
 		if e != nil {
 			t.Fatal(e)
