@@ -2,7 +2,7 @@
 
 package main
 
-// Nine embedded, offline mascot images are purely presentational.
+// Ten embedded, offline mascot images are purely presentational.
 // The original Vault executable alone decides recovery success.
 
 import (
@@ -40,6 +40,9 @@ var mascotCancelledPNG []byte
 //go:embed mascot_locked.png
 var mascotLockedPNG []byte
 
+//go:embed mascot_warning.png
+var mascotWarningPNG []byte
+
 const avatarPx = 192
 
 var (
@@ -49,7 +52,7 @@ var (
 	procAlphaBlend         = dllMsimg32.NewProc("AlphaBlend")
 	procGetDC              = dllUser32.NewProc("GetDC")
 	procReleaseDC          = dllUser32.NewProc("ReleaseDC")
-	avatarImages           [9]avatarNativeImage
+	avatarImages           [10]avatarNativeImage
 )
 
 type avatarNativeImage struct{ dc, bitmap, previous uintptr }
@@ -72,7 +75,7 @@ type avatarBitmapInfo struct {
 }
 
 func setupAvatar() {
-	for i, payload := range [][]byte{mascotIdlePNG, mascotScanPNG, mascotRestorePNG, mascotWaitingPNG, mascotExtractingPNG, mascotSuccessPNG, mascotFailedPNG, mascotCancelledPNG, mascotLockedPNG} {
+	for i, payload := range [][]byte{mascotIdlePNG, mascotScanPNG, mascotRestorePNG, mascotWaitingPNG, mascotExtractingPNG, mascotSuccessPNG, mascotFailedPNG, mascotCancelledPNG, mascotLockedPNG, mascotWarningPNG} {
 		avatarImages[i] = createAvatarImage(payload)
 	}
 }
