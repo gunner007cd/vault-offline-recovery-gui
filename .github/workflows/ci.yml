@@ -1,0 +1,41 @@
+name: Validate Restore-chan Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Go toolchain
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+
+      - name: Run Go unit and regression tests
+        run: go test ./...
+
+      - name: Vet Windows source
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+
+      - name: Compile Windows tests (not executable on Linux runner)
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /tmp/vault-windows-tests.exe .
+
+      - name: Cross-build standalone Windows GUI
+        run: |
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
+            -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" \
+            -o /tmp/vault-offline-recovery-gui.exe .
+          test -s /tmp/vault-offline-recovery-gui.exe
+          sha256sum /tmp/vault-offline-recovery-gui.exe
+
+      # This workflow deliberately does not publish tags, releases or artifacts.
