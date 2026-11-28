@@ -121,15 +121,15 @@ func (a *appState) showRecoverySummary(r Report) {
 		wc := wndClassEx{Size: uint32(unsafe.Sizeof(wndClassEx{})), Style: csHredraw | csVredraw, WndProc: syscall.NewCallback(summaryWindowProc), Instance: instance, Icon: lg, IconSm: sm, Cursor: cursor, ClassName: cls}
 		ok, _, _ := procRegClass.Call(uintptr(unsafe.Pointer(&wc)))
 		if ok == 0 {
-			msgBox(a.hwnd, recoverySummaryText(r), "Vault recovery report confirmed", mbOK|mbIconInfo)
+			msgBox(a.hwnd, recoverySummaryText(r), recoverySummaryTitle(r), mbOK|mbIconInfo)
 			return
 		}
 		summaryRegistered = true
 	}
 	cls := wide(summaryClass)
-	hwnd, _, _ := procCreate.Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(wide("Vault Recovery — Confirmed Summary"))), wsOverlappedWindow|wsClipChildren, 190, 140, 780, 520, a.hwnd, 0, instance, 0)
+	hwnd, _, _ := procCreate.Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(wide(recoverySummaryTitle(r)))), wsOverlappedWindow|wsClipChildren, 190, 140, 780, 520, a.hwnd, 0, instance, 0)
 	if hwnd == 0 {
-		msgBox(a.hwnd, recoverySummaryText(r), "Vault recovery report confirmed", mbOK|mbIconInfo)
+		msgBox(a.hwnd, recoverySummaryText(r), recoverySummaryTitle(r), mbOK|mbIconInfo)
 		return
 	}
 	setText(summaryWin.text, recoverySummaryText(r))
