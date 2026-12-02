@@ -1,24 +1,23 @@
 # Vault Offline Recovery GUI v1.1
 
-The Windows recovery companion now includes the complete ten-state Restore-chan mascot lineup, a distinct verified partial-restore warning, and a fix for overlapping text when scrolling the recovery summary.
+Version 1.1 improves recovery status reporting, refreshes the application's visual feedback, and fixes a display issue in the recovery summary window.
 
 ## What's new
 
-- Replaced the embedded mascots with ten coordinated 192×192 transparent PNGs: Idle, Thinking/Scanning, Locked, Preparing, Long Wait, Restoring/Extracting, Success, Warning, Failure, and Cancelled.
-- Added **Warning-chan** for restores that the original Vault CLI verifies as completed but reports one or more skipped paths. A warning is not silently treated as a clean success.
-- The recovery summary now identifies **VERIFIED PARTIAL RESTORE**, displays counts, and lists skipped paths and reasons from Vault's original JSON report.
-- Preserved success for verified reports with no skipped paths. Renamed paths and pruned entries alone do not trigger the warning.
-- Fixed a Win32 text-control repaint problem that could leave overlapping/ghosted lines when scrolling the read-only recovery summary.
-- Added regression tests and a non-release Windows CI workflow.
+- **Verified partial restores:** If the original Vault executable completes successfully and its validated JSON report lists skipped paths, the application now displays **VERIFIED PARTIAL RESTORE** rather than a clean success.
+- **Detailed recovery results:** The summary shows recovered file and byte counts, skipped-path counts, and Vault's reasons for each skipped path. A valid report with no skipped paths still produces the normal success state; renamed and pruned entries alone do not trigger a partial-restore warning.
+- **Updated status visuals:** Refreshed the visual indicators for backup scanning, locked recovery points, restore preparation, extended waits, active extraction, success, warnings, failures, and cancellation.
+- **Report viewer fix:** Corrected overlapping text that could appear when scrolling the read-only recovery summary on Windows.
+- **Automated checks:** Added regression coverage and continuous integration checks for Windows x64 builds.
 
 ## Safety and compatibility
 
-The GUI still uses the **unmodified official Vault recovery executable** and never performs extraction or decryption itself. Backup discovery and inspection remain read-only. Restores still require selecting data, entering `RESTORE`, confirming the preflight review, and choosing a destination. The GUI does not request `--overwrite`.
+This GUI works with the **unmodified official Vault recovery executable**. It does not implement file extraction or decryption. Backup discovery and inspection remain read-only, and restores still require explicit file selection, the `RESTORE` confirmation, and the preflight review. The GUI does not enable `--overwrite`.
 
-The original `vault-windows-amd64.exe` executable and any keys or passphrase files are **not included**. Obtain and verify the official Vault CLI separately.
+The official `vault-windows-amd64.exe`, recovery keys, and passphrase files are **not included**. Obtain and verify the original executable separately.
 
 ## Validation
 
-Automated Go tests, Windows vet, Windows test compilation, and the Windows x64 GUI build passed in GitHub Actions. Windows testing also confirmed that a classic test backup with a symbolic link produces a verified partial-restore warning with the skipped-link reason shown, and that the summary scrolling repaint fix looks correct.
+Go tests, Windows static checks, Windows test compilation, and the Windows x64 GUI build passed in GitHub Actions. A Windows recovery test using a classic backup containing a symbolic link confirmed partial-restore reporting and skipped-path details. The report scrolling fix was also visually verified on Windows.
 
-This release contains an unsigned Windows x64 executable and a matching `.sha256` file; verify the checksum before use. The v1.0 release remains available.
+The release includes an unsigned Windows x64 executable and a corresponding SHA-256 checksum. Verify the checksum before use. Version 1.0 remains available.
