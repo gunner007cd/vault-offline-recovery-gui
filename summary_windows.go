@@ -58,6 +58,15 @@ func summaryWindowProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		themeDialogBackdrop(hwnd, wp)
 		return 1
 	case wmCtlColorEdit, wmCtlColorStatic:
+		// A read-only multiline EDIT reports WM_CTLCOLORSTATIC, not
+		// WM_CTLCOLOREDIT. It must paint text on an OPAQUE background;
+		// transparent text leaves ghosted lines during scrolling.
+		if lp == summaryWin.text {
+			procSetTextColor.Call(wp, shadeText)
+			procSetBkMode.Call(wp, 2) // OPAQUE
+			procSetBkColor.Call(wp, shadeInput)
+			return brushInput
+		}
 		return themeCtlColor(wp, msg, shadeText, false)
 	case wmDrawItem:
 		if themeDrawButton(lp) {
