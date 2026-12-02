@@ -23,7 +23,7 @@ The executable is unsigned, so Windows SmartScreen may display a reputation warn
 4. Select **Scan backups (read only)**, choose a readable restore point and item, and select **Inspect item files (read only)**.
 5. Open the file browser and tick the file(s) or folder(s) to restore. An empty selection does not initiate recovery.
 6. Select an independent recovery destination, type `RESTORE`, and inspect the pre-restore review. The restore starts only after explicit confirmation.
-7. After a confirmed successful extraction, open the recovered folder or view the JSON recovery report written by the original Vault executable.
+7. After recovery completes, review the status and summary. A verified recovery with skipped paths is explicitly labeled **partial restore**; use the summary and original Vault JSON report to see what was skipped. Open the recovered folder to inspect the extracted files.
 
 Deduplicated repositories can be unlocked using the original `vault.key` or a configured backup passphrase recovery mechanism. A passphrase only works where it was configured for that repository. Encrypted classic backups use the backup passphrase. Recovery is not possible without the appropriate key material.
 
@@ -42,7 +42,7 @@ Keep your original `vault.key`, Emergency Kit, and other recovery secrets secure
 
 The Go source, tests, embedded image assets, and Windows icon resource are all in the **repository root**.
 
-**Development note:** The old mascot PNGs were removed to replace the entire lineup. The new ten 192×192 RGBA PNG files must be placed in the repository root before building; the Go `//go:embed` directives and image tests require them. The existing v1.0 release remains usable. No `source/` directory, Python environment, external GUI library, or custom asset-generation step is required.
+All ten 192×192 RGBA mascot PNG files are included in the repository root and embedded in the Windows executable. No `source/` directory, Python environment, external GUI library, or custom asset-generation step is required.
 
 Requirements: Windows x64, [Go 1.23 or newer](https://go.dev/dl/), and Git.
 
