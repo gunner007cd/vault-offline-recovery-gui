@@ -61,7 +61,13 @@ jobs:
             exit 1
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG already exists; leaving it untouched."
+            if [[ "$RELEASE_TAG" == "v1.1" ]]; then
+              # Synchronize published prose without replacing the tag or binaries.
+              gh release edit "$RELEASE_TAG" --notes-file RELEASE_NOTES_v1.1.md
+              echo "Updated v1.1 release notes; existing assets and tag preserved."
+            else
+              echo "Release $RELEASE_TAG already exists; leaving it untouched."
+            fi
             exit 0
           fi
           if [[ "$RELEASE_TAG" == "v1.1" ]]; then
